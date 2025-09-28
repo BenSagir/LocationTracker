@@ -1,97 +1,220 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli). 
+# LocationTracker
 
-# Getting Started
+A comprehensive React Native location tracking application that monitors user location, provides inactivity notifications, and maintains a history of visited locations.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Real-time Location Tracking**: Captures user location at configurable intervals (default: 8 seconds)
+- **Background Location Support**: Continues tracking when app is in background/closed
+- **Inactivity Detection**: Sends push notification after 10 minutes without movement
+- **Location History**: View, edit, delete, and share saved locations
+- **Interactive Maps**: Open locations in native maps application
+- **Configurable Settings**: 
+  - Toggle location tracking on/off
+  - Adjust location sampling frequency
+  - Enable/disable push notifications
+  - Configure background tracking
+- **Modern UI**: Clean, intuitive interface with emoji icons
+- **Data Persistence**: Uses MMKV for fast, secure local storage
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Technical Requirements
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- ✅ **Lightweight**: Optimized for performance with minimal dependencies
+- ✅ **Well-optimized**: Efficient location tracking with background support
+- ✅ **Best practices**: TypeScript, proper error handling, clean architecture
+- ✅ **TypeScript**: Fully typed for better development experience
+- ✅ **Beautiful UI**: Modern design with good UX
 
-```sh
-# Using npm
-npm start
+## Architecture
 
-# OR using Yarn
-yarn start
+### Services
+- **LocationService**: Handles GPS tracking, permissions, and data storage
+- **NotificationService**: Manages push notifications and inactivity monitoring
+- **Storage**: Fast MMKV-based persistence layer
+
+### Screens
+- **LocationListScreen**: Display, edit, delete, and share location history
+- **SettingsScreen**: Configure all app behavior and permissions
+
+## Installation & Setup
+
+### Prerequisites
+- Node.js >= 18
+- React Native development environment setup
+- iOS: Xcode 14+ and CocoaPods
+- Android: Android Studio and SDK
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd LocationTracker
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **iOS Setup**
+   ```bash
+   cd ios && pod install && cd ..
+   ```
+
+4. **Start Metro Bundler**
+   ```bash
+   npm start
+   ```
+
+5. **Run the app**
+   ```bash
+   # iOS
+   npm run ios
+   
+   # Android
+   npm run android
+   ```
+
+## Permissions
+
+### iOS (Info.plist)
+The app requires these location permissions:
+- `NSLocationWhenInUseUsageDescription`
+- `NSLocationAlwaysAndWhenInUseUsageDescription` 
+- `NSLocationAlwaysUsageDescription`
+
+### Android (AndroidManifest.xml)
+- `ACCESS_FINE_LOCATION`
+- `ACCESS_BACKGROUND_LOCATION`
+- `RECEIVE_BOOT_COMPLETED` (for background tracking)
+
+## Usage
+
+1. **Enable Tracking**: Open Settings and toggle "Location Tracking" on
+2. **Grant Permissions**: Allow location and notification permissions when prompted
+3. **Configure Interval**: Set how often to capture location (1-300 seconds)
+4. **Background Tracking**: Enable to continue tracking when app is closed
+5. **View History**: Check Locations tab to see captured coordinates
+6. **Manage Locations**: Edit coordinates, view on map, share, or delete entries
+
+## Key Features Explained
+
+### Location Tracking
+- Captures GPS coordinates at user-defined intervals
+- Automatically detects movement vs. stationary periods
+- Supports both foreground and background tracking
+- Handles permission requests gracefully
+
+### Inactivity Monitoring
+- Monitors user movement using GPS data
+- Calculates distance between location points
+- Sends push notification after 10 minutes of no movement
+- User can tap notification to stop tracking
+
+### Location Management
+- **View**: See all captured locations with timestamps and accuracy
+- **Edit**: Modify latitude/longitude coordinates
+- **Map**: Open location in device's native maps app
+- **Share**: Send location details via any sharing app
+- **Delete**: Remove individual locations or clear all
+
+### Settings Management
+- **Tracking Toggle**: Enable/disable location capture
+- **Interval Control**: Adjust frequency from 1-300 seconds
+- **Background Mode**: Continue tracking when app is backgrounded
+- **Notifications**: Control inactivity alerts
+- **Permissions**: Easy access to permission requests
+
+## Technical Implementation
+
+### Location Service
+```typescript
+class LocationService {
+  static async startTracking(): Promise<void>
+  static stopTracking(): void
+  static async captureLocation(): Promise<void>
+  static saveLocation(location: LocationPoint): void
+  // ... more methods
+}
 ```
 
-## Step 2: Build and run your app
+### Data Models
+```typescript
+interface LocationPoint {
+  id: string;
+  latitude: number;
+  longitude: number;
+  timestamp: number;
+  accuracy?: number;
+}
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+interface AppSettings {
+  notificationsEnabled: boolean;
+  locationInterval: number;
+  trackingEnabled: boolean;
+  backgroundTrackingEnabled: boolean;
+}
 ```
 
-### iOS
+## Dependencies
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### Core
+- `react-native`: 0.81.4
+- `@react-navigation/native`: Navigation framework
+- `@react-native-community/geolocation`: GPS access
+- `react-native-mmkv`: Fast storage
+- `react-native-background-fetch`: Background processing
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+### UI & Maps
+- `react-native-maps`: Map integration  
+- `react-native-safe-area-context`: Safe area handling
 
-```sh
-bundle install
+### Notifications
+- `react-native-push-notification`: Local notifications
+- `@react-native-community/push-notification-ios`: iOS support
+
+## Troubleshooting
+
+### Location Not Capturing
+1. Check if permissions are granted in device settings
+2. Ensure location services are enabled system-wide
+3. Verify GPS signal strength
+4. Check console logs for error messages
+
+### Background Tracking Issues
+1. Ensure background app refresh is enabled
+2. Check battery optimization settings
+3. Verify background location permission is granted
+4. Test on physical device (not simulator)
+
+### Notifications Not Working
+1. Grant notification permissions when prompted
+2. Check device notification settings
+3. Ensure app is not in Do Not Disturb mode
+4. Test on physical device
+
+## Development
+
+### Project Structure
+```
+src/
+├── navigation/     # App navigation setup
+├── screens/        # UI screens
+├── components/     # Reusables components
+├── hooks/          # Custom hooks
+├── services/       # Business logic services
+└── types/          # TypeScript type definitions
 ```
 
-Then, and every time you update your native dependencies, run:
+### Adding Features
+1. Update relevant service (LocationService, NotificationService)
+2. Modify UI screens as needed
+3. Update TypeScript types
+4. Test on both iOS and Android
+5. Update README documentation
 
-```sh
-bundle exec pod install
-```
+## License
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+This project is licensed under the MIT License.
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.

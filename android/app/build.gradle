@@ -85,6 +85,12 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    
+    // Force AndroidX usage
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -116,4 +122,15 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+}
+
+configurations.all {
+    resolutionStrategy {
+        // Force specific versions to resolve conflicts
+        force 'androidx.core:core:1.15.0'
+    }
+    
+    // Exclude conflicting support libraries from specific dependencies
+    exclude group: 'com.android.support', module: 'support-compat'
+    exclude group: 'com.android.support', module: 'support-v4'
 }

@@ -6,6 +6,7 @@ buildscript {
         targetSdkVersion = 36
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.1.20"
+        googlePlayServicesVersion = "11+"
     }
     repositories {
         google()
@@ -19,3 +20,15 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://www.jitpack.io" }
+        // Local repository for react-native-background-fetch
+        maven {
+            url "$rootDir/../node_modules/react-native-background-fetch/android/libs"
+        }
+    }
+}
